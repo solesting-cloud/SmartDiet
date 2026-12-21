@@ -1,4 +1,4 @@
-name: Genera Chiave SpesaSmart
+name: Genera Chiave SmartDiet
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
       store_password:
         description: 'Password keystore (min 6 caratteri, annotala!)'
         required: true
-        default: 'SpesaSmart2026'
+        default: 'SmartDiet2026'
 
 jobs:
   keygen:
@@ -22,16 +22,16 @@ jobs:
         env:
           PASS: ${{ github.event.inputs.store_password }}
         run: |
-          keytool -genkey -v -keystore spesasmart.keystore \
+          keytool -genkey -v -keystore smartdiet.keystore \
             -keyalg RSA -keysize 2048 -validity 10000 \
-            -alias spesasmart \
+            -alias smartdiet \
             -storepass "$PASS" -keypass "$PASS" \
-            -dname "CN=SpesaSmart, O=Personal, C=IT"
-          base64 -w 0 spesasmart.keystore > spesasmart_base64.txt
+            -dname "CN=SmartDiet, O=Personal, C=IT"
+          base64 -w 0 smartdiet.keystore > smartdiet_base64.txt
 
       - name: Carica keystore Base64
         uses: actions/upload-artifact@v4
         with:
-          name: Chiave-Fissa-SpesaSmart
-          path: spesasmart_base64.txt
+          name: Chiave-Fissa-SmartDiet
+          path: smartdiet_base64.txt
           retention-days: 7
