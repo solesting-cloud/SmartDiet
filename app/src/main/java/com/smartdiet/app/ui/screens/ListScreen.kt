@@ -172,7 +172,7 @@ fun ListScreen(
                 ObsidianCard {
                     Text("La lista è vuota", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Tocca "Da menu" per generare gli ingredienti dalla settimana o aggiungi prodotti manualmente.",
+                        "Tocca \"Da menu\" per generare gli ingredienti dalla settimana o aggiungi prodotti manualmente.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
