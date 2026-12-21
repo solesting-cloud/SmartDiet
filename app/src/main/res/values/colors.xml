@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="obsidian">#0A0E12</color>
-    <color name="surface">#131A22</color>
-    <color name="emerald">#10B981</color>
-    <color name="ic_launcher_bg">#0E1814</color>
+    <color name="obsidian">#F7F7F5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="emerald">#15803D</color>
+    <color name="ic_launcher_bg">#DCFCE7</color>
 </resources>

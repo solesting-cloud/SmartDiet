@@ -1,6 +1,7 @@
 package com.smartdiet.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -70,8 +72,8 @@ fun WeekScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(top = 14.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
             Row(
@@ -86,34 +88,37 @@ fun WeekScreen(
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                FilledTonalButton(
+                Button(
                     onClick = onRegenerate,
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = BrandColors.EmeraldSoft,
-                        contentColor = BrandColors.Emerald
-                    )
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BrandColors.Emerald,
+                        contentColor = BrandColors.SurfaceDark
+                    ),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                 ) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Rigenera")
+                    Text("Rigenera", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
 
-        // Hero Budget Card
+        // Card Riepilogo Budget & Confronto Supermercati stile WisprFood
         item {
-            ObsidianCard(borderColor = BrandColors.Emerald.copy(alpha = 0.45f)) {
+            ObsidianCard(borderColor = BrandColors.Border) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Top
                 ) {
                     Column {
-                        Text(
-                            activeStore?.name?.uppercase() ?: "SUPERMERCATO",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = BrandColors.Emerald
+                        PillBadge(
+                            text = activeStore?.name ?: "Supermercato",
+                            bg = BrandColors.EmeraldSoft,
+                            fg = BrandColors.Emerald
                         )
+                        Spacer(Modifier.height(6.dp))
                         Text(
                             formatEuro(activeTotal),
                             fontSize = 30.sp,
@@ -122,9 +127,16 @@ fun WeekScreen(
                         )
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("Budget: ${formatEuro(state.settings.weeklyBudget)}", style = MaterialTheme.typography.bodySmall)
-                        Spacer(Modifier.height(4.dp))
-                        val badgeText = if (activeReceiptBacked > 0) "$activeReceiptBacked reali · $activeEstCount stime" else "Solo stime iniziali"
+                        Text(
+                            "Budget ${formatEuro(state.settings.weeklyBudget)}",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        val badgeText = if (activeReceiptBacked > 0) {
+                            "$activeReceiptBacked reali · $activeEstCount stime"
+                        } else {
+                            "Stime iniziali"
+                        }
                         PillBadge(
                             text = badgeText,
                             bg = if (activeReceiptBacked > 0) BrandColors.EmeraldSoft else BrandColors.SurfaceElevated,
@@ -138,81 +150,87 @@ fun WeekScreen(
                     progress = { progress },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(8.dp),
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(50)),
                     color = if (activeTotal <= state.settings.weeklyBudget) BrandColors.Emerald else BrandColors.Rose,
                     trackColor = BrandColors.SurfaceElevated
                 )
                 Spacer(Modifier.height(10.dp))
-                Row(
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = BrandColors.SurfaceElevated,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { showCompare = !showCompare },
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                        .clickable { showCompare = !showCompare }
                 ) {
-                    Text(
-                        "Confronta i ${state.supermarkets.size} supermercati",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = BrandColors.Sky
-                    )
-                    Icon(
-                        if (showCompare) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                        contentDescription = null,
-                        tint = BrandColors.Sky
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "Confronta i ${state.supermarkets.size} supermercati",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = BrandColors.TextPrimary
+                        )
+                        Icon(
+                            if (showCompare) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                            contentDescription = null,
+                            tint = BrandColors.TextMuted
+                        )
+                    }
                 }
 
                 if (showCompare && comparisons.isNotEmpty()) {
-                    Spacer(Modifier.height(8.dp))
-                    HorizontalDivider(color = BrandColors.Border)
                     Spacer(Modifier.height(8.dp))
                     comparisons.forEach { cmp ->
                         val isCurrent = cmp.supermarket.id == activeStore?.id
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (isCurrent) BrandColors.EmeraldSoft.copy(alpha = 0.65f) else BrandColors.SurfaceDark)
                                 .clickable { onSelectStore(cmp.supermarket.id) }
-                                .padding(vertical = 6.dp),
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     cmp.supermarket.name,
-                                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isCurrent) BrandColors.Emerald else BrandColors.TextPrimary
+                                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+                                    color = BrandColors.TextPrimary
                                 )
                                 if (cmp.isCheapest) {
                                     Spacer(Modifier.width(6.dp))
                                     PillBadge("Più conveniente", BrandColors.EmeraldSoft, BrandColors.Emerald)
-                                }
-                                if (isCurrent) {
+                                } else if (isCurrent) {
                                     Spacer(Modifier.width(6.dp))
                                     PillBadge("Attivo", BrandColors.SurfaceElevated, BrandColors.Sky)
                                 }
                             }
                             Text(
                                 formatEuro(cmp.estimatedTotal),
-                                fontWeight = FontWeight.SemiBold,
-                                color = BrandColors.TextPrimary
+                                fontWeight = FontWeight.Bold,
+                                color = if (cmp.isCheapest) BrandColors.Emerald else BrandColors.TextPrimary
                             )
                         }
                     }
                     Text(
-                        "Nota: i prezzi sono stime indicative finché non scansioni gli scontrini reali. Tocca un negozio per attivarlo.",
+                        "I prezzi sono stime finché non scansioni gli scontrini reali. Tocca un negozio per attivarlo.",
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 4.dp)
+                        modifier = Modifier.padding(top = 6.dp)
                     )
                 }
             }
         }
 
-        // Offers banner
+        // Banner Offerte / Invito AI
         if (activeDeals.isNotEmpty() && matchedDealsCount > 0) {
             item {
                 ObsidianCard(
-                    backgroundColor = BrandColors.AmberSoft.copy(alpha = 0.45f),
-                    borderColor = BrandColors.Amber.copy(alpha = 0.55f)
+                    backgroundColor = BrandColors.AmberSoft,
+                    borderColor = BrandColors.Amber.copy(alpha = 0.35f)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.LocalOffer, contentDescription = null, tint = BrandColors.Amber)
@@ -223,7 +241,7 @@ fun WeekScreen(
                                 fontWeight = FontWeight.SemiBold,
                                 color = BrandColors.Amber
                             )
-                            Text("Controlla i badge IN OFFERTA nella Lista della spesa.", style = MaterialTheme.typography.bodySmall)
+                            Text("Controlla i badge OFFERTA nella Lista della spesa.", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -231,9 +249,9 @@ fun WeekScreen(
         } else if (state.receipts.isEmpty() && state.flyerDeals.isEmpty()) {
             item {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = BrandColors.SurfaceElevated,
-                    border = BorderStroke(1.dp, BrandColors.Border),
+                    shape = RoundedCornerShape(14.dp),
+                    color = BrandColors.EmeraldSoft.copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, BrandColors.Emerald.copy(alpha = 0.25f)),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onGoToAi() }
@@ -246,15 +264,15 @@ fun WeekScreen(
                         Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Affina prezzi e offerte con AI", style = MaterialTheme.typography.labelMedium)
-                            Text("Scansiona frigo, scontrini o volantino PDF nella scheda AI.", style = MaterialTheme.typography.bodySmall)
+                            Text("Scansiona frigo, scontrini o volantino nella scheda AI.", style = MaterialTheme.typography.bodySmall)
                         }
-                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = BrandColors.TextMuted)
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = BrandColors.Emerald)
                     }
                 }
             }
         }
 
-        // Meals list
+        // Elenco Pasti compatto stile WisprFood (Lun - Dom)
         items(state.mealPlan, key = { it.id }) { mp ->
             val recipe = recipeMap[mp.recipeId]
             if (recipe != null) {
@@ -268,77 +286,122 @@ fun WeekScreen(
 
                 ObsidianCard(
                     modifier = Modifier.clickable { onOpenRecipe(recipe) },
-                    borderColor = if (!compat.compatible) BrandColors.Amber.copy(alpha = 0.6f)
-                    else if (mp.cooked) BrandColors.Emerald.copy(alpha = 0.35f)
-                    else BrandColors.Border
+                    backgroundColor = if (mp.cooked) BrandColors.SurfaceElevated else BrandColors.SurfaceDark,
+                    borderColor = when {
+                        !compat.compatible -> BrandColors.Amber.copy(alpha = 0.5f)
+                        dealHit != null -> BrandColors.Amber.copy(alpha = 0.45f)
+                        mp.cooked -> BrandColors.Emerald.copy(alpha = 0.35f)
+                        else -> BrandColors.Border
+                    }
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Top
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                PillBadge(
-                                    "${MealPlannerEngine.dayNames[mp.dayOfWeek] ?: "G"} · ${if (mp.mealSlot == "PRANZO") "Pranzo" else "Cena"}",
-                                    BrandColors.SurfaceElevated,
-                                    BrandColors.Sky
+                        // Pillola giorno stile colonna "Lun / Mar" di WisprFood
+                        Box(
+                            modifier = Modifier
+                                .width(56.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (mp.cooked) BrandColors.EmeraldSoft else BrandColors.SurfaceElevated)
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    MealPlannerEngine.dayNames[mp.dayOfWeek] ?: "G",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (mp.cooked) BrandColors.Emerald else BrandColors.TextPrimary
                                 )
-                                if (dealHit != null) {
-                                    PillBadge("IN OFFERTA", BrandColors.AmberSoft, BrandColors.Amber)
-                                }
-                                if (mp.cooked) {
-                                    PillBadge("Cucinato", BrandColors.EmeraldSoft, BrandColors.Emerald)
-                                }
+                                Text(
+                                    if (mp.mealSlot == "PRANZO") "Pranzo" else "Cena",
+                                    fontSize = 10.sp,
+                                    color = BrandColors.TextMuted
+                                )
                             }
-                            Spacer(Modifier.height(8.dp))
+                        }
+
+                        Spacer(Modifier.width(12.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 recipe.title,
                                 style = MaterialTheme.typography.titleMedium,
-                                textDecoration = if (mp.cooked) TextDecoration.LineThrough else TextDecoration.None
+                                textDecoration = if (mp.cooked) TextDecoration.LineThrough else TextDecoration.None,
+                                color = if (mp.cooked) BrandColors.TextMuted else BrandColors.TextPrimary
                             )
-                            Text(
-                                "${recipe.cuisine} · ${recipe.prepMinutes} min · ${recipe.appliance}",
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            if (!compat.compatible) {
-                                Spacer(Modifier.height(4.dp))
+                            Spacer(Modifier.height(2.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
                                 Text(
-                                    "Attenzione: ${compat.warnings.joinToString(" · ")}",
+                                    "${recipe.prepMinutes} min · ${recipe.cuisine}",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                if (dealHit != null) {
+                                    PillBadge("OFFERTA", BrandColors.AmberSoft, BrandColors.Amber)
+                                }
+                            }
+                            if (!compat.compatible) {
+                                Text(
+                                    "⚠️ ${compat.warnings.joinToString(" · ")}",
                                     fontSize = 11.sp,
-                                    color = BrandColors.Amber
+                                    color = BrandColors.Amber,
+                                    modifier = Modifier.padding(top = 2.dp)
                                 )
                             }
                         }
+
+                        Spacer(Modifier.width(8.dp))
+
                         Column(horizontalAlignment = Alignment.End) {
-                            Text(formatEuro(estCost), fontWeight = FontWeight.Bold, color = BrandColors.Emerald)
-                            Text("tot. nucleo", style = MaterialTheme.typography.labelSmall)
+                            Text(
+                                formatEuro(estCost),
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = BrandColors.Emerald
+                            )
+                            Text(
+                                "per ${state.household.size}",
+                                fontSize = 10.sp,
+                                color = BrandColors.TextMuted
+                            )
                         }
                     }
-                    Spacer(Modifier.height(10.dp))
+
+                    Spacer(Modifier.height(8.dp))
+                    HorizontalDivider(color = BrandColors.Border)
+                    Spacer(Modifier.height(6.dp))
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        OutlinedButton(
-                            onClick = { onOpenRecipe(recipe) },
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(vertical = 6.dp)
-                        ) {
-                            Icon(Icons.Rounded.Timer, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Cucina", fontSize = 12.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(
+                                onClick = { onOpenRecipe(recipe) },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Icon(Icons.Rounded.Timer, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Cucina", fontSize = 12.sp)
+                            }
+                            TextButton(
+                                onClick = { swapTarget = mp },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Cambia", fontSize = 12.sp)
+                            }
                         }
-                        OutlinedButton(
-                            onClick = { swapTarget = mp },
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(vertical = 6.dp)
+                        IconButton(
+                            onClick = { onToggleCooked(mp) },
+                            modifier = Modifier.size(34.dp)
                         ) {
-                            Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Cambia", fontSize = 12.sp)
-                        }
-                        IconButton(onClick = { onToggleCooked(mp) }) {
                             Icon(
                                 if (mp.cooked) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
                                 contentDescription = "Segna cucinato",

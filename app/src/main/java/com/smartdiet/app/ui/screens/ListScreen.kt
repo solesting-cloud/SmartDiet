@@ -4,17 +4,19 @@ import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import com.smartdiet.app.data.*
 import com.smartdiet.app.domain.MealPlannerEngine
 import com.smartdiet.app.ui.MainUiState
@@ -53,8 +55,8 @@ fun ListScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        contentPadding = PaddingValues(top = 14.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
             Row(
@@ -65,11 +67,11 @@ fun ListScreen(
                 Column {
                     Text("Lista della spesa", style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        "${state.activeStore?.name ?: ""} · ${state.shoppingList.size} prodotti ($checkedCount presi)",
+                        "${state.activeStore?.name ?: "Supermercato"} · ${state.shoppingList.size} prodotti ($checkedCount presi)",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                IconButton(
+                FilledTonalIconButton(
                     onClick = {
                         val txt = MealPlannerEngine.formatShoppingListText(
                             state.shoppingList,
@@ -81,13 +83,18 @@ fun ListScreen(
                             putExtra(Intent.EXTRA_TEXT, txt)
                         }
                         context.startActivity(Intent.createChooser(send, "Condividi lista della spesa"))
-                    }
+                    },
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = BrandColors.EmeraldSoft,
+                        contentColor = BrandColors.Emerald
+                    )
                 ) {
-                    Icon(Icons.Rounded.Share, contentDescription = "Condividi", tint = BrandColors.Emerald)
+                    Icon(Icons.Rounded.Share, contentDescription = "Condividi")
                 }
             }
         }
 
+        // Card Riepilogo Carrello stile WisprFood
         item {
             ObsidianCard {
                 Row(
@@ -96,35 +103,57 @@ fun ListScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Totale stimato", style = MaterialTheme.typography.bodySmall)
+                        Text("Nel carrello / totale", style = MaterialTheme.typography.bodySmall)
                         Text(
                             formatEuro(total),
-                            style = MaterialTheme.typography.headlineSmall,
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.Bold,
                             color = if (total <= state.settings.weeklyBudget) BrandColors.Emerald else BrandColors.Rose
                         )
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("Da acquistare: ${formatEuro(remaining)}", style = MaterialTheme.typography.bodySmall)
+                        Text("Restano: ${formatEuro(remaining)}", style = MaterialTheme.typography.labelMedium)
                         Text("Budget: ${formatEuro(state.settings.weeklyBudget)}", style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (receiptCount > 0) {
-                        PillBadge("$receiptCount da scontrino", BrandColors.EmeraldSoft, BrandColors.Emerald)
-                    }
-                    if (saleCount > 0) {
-                        PillBadge("$saleCount in offerta", BrandColors.AmberSoft, BrandColors.Amber)
+                val pct = (total / state.settings.weeklyBudget.coerceAtLeast(1.0)).toFloat().coerceIn(0f, 1f)
+                LinearProgressIndicator(
+                    progress = { pct },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(7.dp)
+                        .clip(RoundedCornerShape(50)),
+                    color = if (total <= state.settings.weeklyBudget) BrandColors.Emerald else BrandColors.Rose,
+                    trackColor = BrandColors.SurfaceElevated
+                )
+                if (receiptCount > 0 || saleCount > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (receiptCount > 0) {
+                            PillBadge("$receiptCount da scontrino", BrandColors.EmeraldSoft, BrandColors.Emerald)
+                        }
+                        if (saleCount > 0) {
+                            PillBadge("$saleCount in offerta", BrandColors.AmberSoft, BrandColors.Amber)
+                        }
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = { showAddDialog = true }, modifier = Modifier.weight(1f)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Button(
+                        onClick = { showAddDialog = true },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(50)
+                    ) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Aggiungi")
                     }
-                    OutlinedButton(onClick = onRebuild, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = onRebuild,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(50)
+                    ) {
                         Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Da menu")
@@ -141,76 +170,109 @@ fun ListScreen(
         if (grouped.isEmpty()) {
             item {
                 ObsidianCard {
-                    Text("La lista è vuota.", style = MaterialTheme.typography.titleMedium)
+                    Text("La lista è vuota", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Tocca \"Da menu\" per generare gli ingredienti dalla settimana o aggiungi prodotti manualmente.",
+                        "Tocca "Da menu" per generare gli ingredienti dalla settimana o aggiungi prodotti manualmente.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
         }
 
+        // Una card pulita per ogni reparto con righe separate da divisori sottili
         grouped.forEach { (aisle, aisleItems) ->
-            item(key = "hdr_$aisle") {
-                Text(
-                    aisle.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = BrandColors.Sky,
-                    modifier = Modifier.padding(top = 6.dp, start = 4.dp)
-                )
-            }
-            items(aisleItems, key = { it.id }) { item ->
-                ObsidianCard(
-                    backgroundColor = if (item.isChecked) BrandColors.Obsidian else BrandColors.SurfaceDark,
-                    borderColor = if (item.onSaleBadge && !item.isChecked) BrandColors.Amber.copy(alpha = 0.6f) else BrandColors.Border
-                ) {
+            item(key = "aisle_$aisle") {
+                val pendingInAisle = aisleItems.count { !it.isChecked }
+                ObsidianCard {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Checkbox(
-                            checked = item.isChecked,
-                            onCheckedChange = { onToggleChecked(item) }
+                        Text(
+                            aisle,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = BrandColors.Sky
                         )
-                        Column(
+                        PillBadge(
+                            text = "$pendingInAisle da prendere",
+                            bg = BrandColors.SurfaceElevated,
+                            fg = BrandColors.TextMuted
+                        )
+                    }
+
+                    aisleItems.forEachIndexed { idx, item ->
+                        if (idx > 0) {
+                            HorizontalDivider(
+                                color = BrandColors.Border,
+                                modifier = Modifier.padding(vertical = 2.dp)
+                            )
+                        }
+                        Row(
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .clickable { onToggleChecked(item) }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Text(
-                                    item.name,
-                                    fontWeight = FontWeight.Medium,
-                                    textDecoration = if (item.isChecked) TextDecoration.LineThrough else TextDecoration.None,
-                                    color = if (item.isChecked) BrandColors.TextMuted else BrandColors.TextPrimary
+                            Checkbox(
+                                checked = item.isChecked,
+                                onCheckedChange = { onToggleChecked(item) },
+                                colors = CheckboxDefaults.colors(
+                                    checkedColor = BrandColors.Emerald,
+                                    checkmarkColor = BrandColors.SurfaceDark
                                 )
-                                if (item.onSaleBadge) {
-                                    PillBadge("OFFERTA", BrandColors.AmberSoft, BrandColors.Amber)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        item.name,
+                                        fontWeight = FontWeight.Medium,
+                                        textDecoration = if (item.isChecked) TextDecoration.LineThrough else TextDecoration.None,
+                                        color = if (item.isChecked) BrandColors.TextMuted else BrandColors.TextPrimary
+                                    )
+                                    if (item.onSaleBadge) {
+                                        PillBadge("OFFERTA", BrandColors.AmberSoft, BrandColors.Amber)
+                                    }
+                                }
+                                Text(
+                                    MealPlannerEngine.formatQty(item.qty, item.unit) +
+                                        if (item.isReceiptPriced) " · reale" else " · stima",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                if (item.saleNote.isNotBlank()) {
+                                    Text(
+                                        item.saleNote,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = BrandColors.Amber
+                                    )
                                 }
                             }
                             Text(
-                                MealPlannerEngine.formatQty(item.qty, item.unit) +
-                                    if (item.isReceiptPriced) " · reale" else " · stima",
-                                style = MaterialTheme.typography.bodySmall
+                                formatEuro(item.estimatedPrice),
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (item.isChecked) BrandColors.TextMuted else BrandColors.Emerald,
+                                modifier = Modifier
+                                    .clickable { editPriceTarget = item }
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
                             )
-                            if (item.saleNote.isNotBlank()) {
-                                Text(item.saleNote, style = MaterialTheme.typography.labelSmall, color = BrandColors.Amber)
-                            }
-                        }
-                        Text(
-                            formatEuro(item.estimatedPrice),
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (item.isChecked) BrandColors.TextMuted else BrandColors.Emerald,
-                            modifier = Modifier
-                                .clickable { editPriceTarget = item }
-                                .padding(horizontal = 6.dp, vertical = 4.dp)
-                        )
-                        if (item.isManual) {
-                            IconButton(onClick = { onDeleteItem(item) }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Rimuovi", tint = BrandColors.TextMuted, modifier = Modifier.size(18.dp))
+                            if (item.isManual) {
+                                IconButton(
+                                    onClick = { onDeleteItem(item) },
+                                    modifier = Modifier.size(30.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Close,
+                                        contentDescription = "Rimuovi",
+                                        tint = BrandColors.TextMuted,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
                             }
                         }
                     }

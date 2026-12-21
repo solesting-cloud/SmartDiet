@@ -24,8 +24,9 @@ fun ObsidianCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         color = backgroundColor,
+        shadowElevation = 1.dp,
         border = BorderStroke(1.dp, borderColor)
     ) {
         Column(
@@ -46,7 +47,7 @@ fun PillBadge(
         modifier = modifier
             .clip(RoundedCornerShape(50))
             .background(bg)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = 9.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
