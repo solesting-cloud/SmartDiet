@@ -1,4 +1,4 @@
-# SpesaSmart — Planner Pasti & Spesa Android con AI (Compilazione GitHub Actions)
+# SmartDiet — Planner Pasti & Spesa Android con AI (Compilazione GitHub Actions)
 
 App Android nativa (Kotlin + Jetpack Compose + Material 3 + Room SQLite) progettata per l'uso familiare in italiano:
 - **Nucleo offline completo:** menu settimanale, sostituzione pasti, 36 ricette italiane/internazionali con modalità cucina passo-passo e **timer con vibrazione**, lista della spesa raggruppata per reparto con condivisione WhatsApp, confronto tra supermercati e dispensa.
@@ -11,21 +11,21 @@ App Android nativa (Kotlin + Jetpack Compose + Material 3 + Room SQLite) progett
 - **Valori nutrizionali gratuiti** via API pubblica di **Open Food Facts** (nessuna chiave richiesta).
 
 ## 1. Compilare l'APK su GitHub (senza Android Studio)
-1. Crea un nuovo repository **privato** su GitHub (es. `SpesaSmart`).
+1. Crea un nuovo repository **privato** su GitHub (es. `SmartDiet`).
 2. Estrai questo archivio `.zip` e carica **tutti i file e cartelle** (inclusa `.github`) nella radice del repository (branch `main`).
    - *Nota browser:* se l'upload web salta la cartella nascosta `.github`, crea manualmente `.github/workflows/build-apk.yml` incollando il contenuto del file corrispondente.
-3. Vai nella scheda **Actions**: al primo avvio, senza Secrets, GitHub compilerà automaticamente **SpesaSmart-Debug-APK** (`app-debug.apk`).
+3. Vai nella scheda **Actions**: al primo avvio, senza Secrets, GitHub compilerà automaticamente **SmartDiet-Debug-APK** (`app-debug.apk`).
 
 ### Firma Release permanente (consigliata per futuri aggiornamenti)
 Così potrai installare i futuri aggiornamenti direttamente sopra l'app esistente senza perdere menu, dispensa o prezzi imparati dagli scontrini:
-1. In **Actions** -> **Genera Chiave SpesaSmart** -> **Run workflow** (imposta e annota una password).
-2. Scarica l'artefatto `Chiave-Fissa-SpesaSmart` e copia il contenuto di `spesasmart_base64.txt`.
+1. In **Actions** -> **Genera Chiave SmartDiet** -> **Run workflow** (imposta e annota una password).
+2. Scarica l'artefatto `Chiave-Fissa-SmartDiet` e copia il contenuto di `smartdiet_base64.txt`.
 3. In **Settings -> Secrets and variables -> Actions -> New repository secret**, crea:
-   - `KEYSTORE_BASE64`: il testo Base64 di `spesasmart_base64.txt`
+   - `KEYSTORE_BASE64`: il testo Base64 di `smartdiet_base64.txt`
    - `KEYSTORE_PASSWORD`: la password scelta
-   - `KEY_ALIAS`: `spesasmart`
+   - `KEY_ALIAS`: `smartdiet`
    - `KEY_PASSWORD`: la stessa password scelta
-4. Rimuovi `.github/workflows/keygen.yml` e lancia **Build SpesaSmart APK**: otterrai **SpesaSmart-Release-APK** (`app-release.apk`).
+4. Rimuovi `.github/workflows/keygen.yml` e lancia **Build SmartDiet APK**: otterrai **SmartDiet-Release-APK** (`app-release.apk`).
 
 ## 2. Configurare il Motore AI nell'app
 1. Apri l'app -> scheda **Profilo** -> sezione **Motore AI (BYOK)**.

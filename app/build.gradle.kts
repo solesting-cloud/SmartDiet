@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.spesasmart.app"
+    namespace = "com.smartdiet.app"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.spesasmart.app"
+        applicationId = "com.smartdiet.app"
         minSdk = 26
         targetSdk = 34
         versionCode = 1
