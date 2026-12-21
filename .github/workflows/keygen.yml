@@ -1,1 +1,37 @@
+name: Genera Chiave SpesaSmart
 
+on:
+  workflow_dispatch:
+    inputs:
+      store_password:
+        description: 'Password keystore (min 6 caratteri, annotala!)'
+        required: true
+        default: 'SpesaSmart2026'
+
+jobs:
+  keygen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Genera keystore permanente
+        env:
+          PASS: ${{ github.event.inputs.store_password }}
+        run: |
+          keytool -genkey -v -keystore spesasmart.keystore \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias spesasmart \
+            -storepass "$PASS" -keypass "$PASS" \
+            -dname "CN=SpesaSmart, O=Personal, C=IT"
+          base64 -w 0 spesasmart.keystore > spesasmart_base64.txt
+
+      - name: Carica keystore Base64
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chiave-Fissa-SpesaSmart
+          path: spesasmart_base64.txt
+          retention-days: 7
